@@ -1,5 +1,5 @@
 const API_KEY = '4662a51820fd4617a4515c7e49e7f268';
-const URL = "https://newsapi.org/v2/everything?q=";
+const LOCAL_URL = "https://newsapi.org/v2/everything?q=";
 
 window.addEventListener('load', () => fetchNews("India"));
 
@@ -8,7 +8,17 @@ function reload() {
 }
 
 async function fetchNews(query) {
-    const res = await fetch(`${URL}${query}&apiKey=${API_KEY}`);
+    let res;
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+    
+    if (isLocal) {
+        // Local environment: Fetch directly from NewsAPI
+        res = await fetch(`${LOCAL_URL}${query}&apiKey=${API_KEY}`);
+    } else {
+        // Production (Netlify): Fetch via Serverless Function to avoid CORS issues
+        res = await fetch(`/.netlify/functions/fetchNews?q=${query}`);
+    }
+    
     const data = await res.json();
     bindData(data.articles);
 }
