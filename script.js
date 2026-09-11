@@ -15,8 +15,8 @@ async function fetchNews(query) {
         // Local environment: Fetch directly from NewsAPI
         res = await fetch(`${LOCAL_URL}${query}&apiKey=${API_KEY}`);
     } else {
-        // Production (Netlify): Fetch via Serverless Function to avoid CORS issues
-        res = await fetch(`/.netlify/functions/fetchNews?q=${query}`);
+        // Production (Vercel): Fetch via Serverless Function to avoid CORS issues
+        res = await fetch(`/api/fetchNews?q=${query}`);
     }
     
     const data = await res.json();
